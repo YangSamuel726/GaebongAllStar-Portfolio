@@ -17,10 +17,12 @@
 ### 3. 해결
 네트워크 배열의 값은 입력 권한 클라이언트도 예측으로 먼저 쓸 수 있고, 이후 서버가 확정한 값으로 맞춰집니다. 그래서 투사체에 필요한 데이터를 구조체로 만들어 배열에 넣고, Render()에서 로컬 투사체를 표시했습니다.
 
+> 데이터 버퍼 구조는 [Photon Fusion Projectiles 샘플](https://doc.photonengine.com/fusion/current/technical-samples/projectiles-advanced/projectiles)을 분석해 가져왔습니다.
+
 **[투사체 데이터 구조체]** \
 <img src="./DescriptionResources/ProjectileDataStruct.png" width="400">
 
-**[변경 후 처리 흐름]** \ 
+**[변경 후 처리 흐름]** \
 <img src="./DescriptionResources/Data%20로직%20흐름%20구조도.png" width="800">
 
 **[코드 흐름]**
@@ -122,3 +124,10 @@ public virtual KinematicProjectileData GetFireData(Vector3 fireDirection)
 }
 ```
 [코드 원문 보기 →](./Scripts/KinematicProjectile.cs#L48-L55)
+
+**[대안: 네트워크 오브젝트 미리 생성]** \
+서버가 투사체를 미리 생성해 두면, 클라이언트도 생성을 기다리지 않고 발사를 예측할 수 있습니다. 단, 서버와 클라이언트가 같은 오브젝트를 선택하도록 발사 순서를 동기화해야 합니다.
+
+하지만 다음 두 가지 이유로 데이터 기반 방식을 선택했습니다.
+- **메모리**: 네트워크 오브젝트는 투사체 하나당 차지하는 네트워크 상태가 구조체보다 큽니다. 또한 발사하지 않는 동안에도 미리 만든 수만큼 유지해야 합니다.
+- **개수 부족**: 짧은 시간에 많이 발사해 남은 투사체가 없으면 서버가 새로 생성해야 하므로, 표시 지연이 다시 발생합니다.
